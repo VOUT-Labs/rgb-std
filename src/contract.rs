@@ -308,9 +308,10 @@ impl<S: Stock, P: Pile> Contract<S, P> {
         let mut pile = P::new(conf.into()).map_err(MultiError::C)?;
         pile.add_seals(genesis_opid, none!());
         let mut contract = Self { ledger, pile, contract_id };
-        contract
-            .evaluate_commit(consignment.into_operations())
-            .map_err(MultiError::from_a)?;
+        if let Err(err) = contract.evaluate_commit(consignment.into_operations()) {
+            core::mem::forget(contract);
+            return Err(MultiError::from_a(err));
+        }
         Ok(contract)
     }
 
