@@ -370,7 +370,7 @@ where
                 |contract| -> Result<(), MultiError<SyncError<E>, <Sp::Stock as Stock>::Error>> {
                     for witness_id in contract.witness_ids() {
                         let old_status = contract.witness_status(witness_id);
-                        if matches!(old_status, WitnessStatus::Mined(height) if last_block_height - height.get() > min_conformations as u64) {
+                        if matches!(old_status, WitnessStatus::Mined(height) if last_block_height.saturating_sub(height.get()) > min_conformations as u64) {
                             continue
                         }
                         let new_status = match changed_statuses.get(&witness_id) {
@@ -414,7 +414,7 @@ where
                 async |contract| -> Result<(), MultiError<SyncError<E>, <Sp::Stock as Stock>::Error>> {
                     for witness_id in contract.witness_ids() {
                         let old_status = contract.witness_status(witness_id);
-                        if matches!(old_status, WitnessStatus::Mined(height) if last_block_height - height.get() > min_conformations as u64) {
+                        if matches!(old_status, WitnessStatus::Mined(height) if last_block_height.saturating_sub(height.get()) > min_conformations as u64) {
                             continue
                         }
                         let new_status = match changed_statuses.get(&witness_id) {
